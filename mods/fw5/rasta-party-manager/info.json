@@ -1,0 +1,9 @@
+{
+  "name": "Rasta Party Manager",
+  "category": "Party",
+  "author": "WillTheHunter",
+  "summary": "Take three rastas into the quest, legendary ones included, and pick their weapons, armor and names.",
+  "replaces": [
+    "https://github.com/WillTheHunter/MHF-Rasta-Party-Manager"
+  ]
+}

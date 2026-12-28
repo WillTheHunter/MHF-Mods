@@ -1,0 +1,9 @@
+{
+  "name": "Hold to Gather",
+  "category": "Quality of life",
+  "author": "WillTheHunter",
+  "summary": "Hold the button to keep gathering, mining, catching bugs and carving.",
+  "replaces": [
+    "https://github.com/WillTheHunter/MHF-Hold-to-Gather"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+ "id": "rasta_party_full",
+ "categories": [
+  "Party"
+ ],
+ "name": "Rasta Party Manager",
+ "version": "1.0.0",
+ "author": "WillTheHunter",
+ "description": "Choose the 3 party rastas (legendary + normal, weapons, armor) and rename them visually",
+ "targets": {
+  "F5": {
+   "dll": "rasta_f5.dll"
+  }
+ },
+ "ui": "ui.py"
+}

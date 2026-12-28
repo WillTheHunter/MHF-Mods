@@ -1,0 +1,16 @@
+{
+ "id": "box_swap_f5",
+ "name": "Box Swap (F.5)",
+ "version": "1.0.0",
+ "author": "WillTheHunter, Relial, Pax (original)",
+ "description": "In town with no quest accepted, the item box opens the equipment box.",
+ "categories": [
+  "Quality of life"
+ ],
+ "targets": {
+  "F5": {
+   "dll": "box_f5.dll"
+  }
+ },
+ "ui": "ui.py"
+}

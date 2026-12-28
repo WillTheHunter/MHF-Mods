@@ -1,0 +1,9 @@
+{
+  "name": "True Raw Display",
+  "category": "Display",
+  "author": "WillTheHunter, Relial",
+  "summary": "See true raw, element and status values on the weapon screens.",
+  "replaces": [
+    "https://github.com/WillTheHunter/MHF-True-Raw"
+  ]
+}

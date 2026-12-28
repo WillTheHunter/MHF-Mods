@@ -1,0 +1,9 @@
+{
+  "name": "Box Swap",
+  "category": "Quality of life",
+  "author": "WillTheHunter, Relial, Pax (original)",
+  "summary": "In town with no quest accepted, the item box opens the equipment box.",
+  "replaces": [
+    "https://github.com/WillTheHunter/MHF-Box-Swap"
+  ]
+}

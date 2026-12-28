@@ -1,0 +1,10 @@
+{
+ "id": "hold_to_gather", "name": "Hold to Gather", "version": "1.0.0", "author": "WillTheHunter",
+ "description": "Hold the action or item button to keep gathering, mining, catching bugs and carving",
+ "targets": { "F5": {"dll": "hold_to_gather_f5.dll"} },
+ "config": [
+    {"key":"action_button", "type":"bool", "label":"Hold the action button (gather, mine, catch bugs, carve)", "default":1},
+    {"key":"item_button",   "type":"bool", "label":"Hold the item button (pickaxe, net, any selected item)", "default":1}
+ ],
+ "categories": ["Quality of Life"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "HP and Size Overlay",
+  "category": "Display",
+  "author": "Will, with Claude",
+  "summary": "Live monster HP, size crowns and status build-ups drawn over the game.",
+  "note": "This one runs on its own. You don't need the Mod Manager for it.",
+  "replaces": [
+    "https://github.com/WillTheHunter/MHFW5-Overlay"
+  ]
+}

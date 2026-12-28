@@ -1,0 +1,9 @@
+{
+  "name": "Fosta Party Manager",
+  "category": "Party",
+  "author": "WillTheHunter",
+  "summary": "Take three rastas into the quest and pick their weapons, armor and names.",
+  "replaces": [
+    "https://github.com/WillTheHunter/MHF-Fosta-Party-Manager"
+  ]
+}

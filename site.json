@@ -1,0 +1,15 @@
+{
+  "title": "WillTheHunter's Frontier mods",
+  "intro": "Mods for Monster Hunter Frontier. Pick your game, read how a mod works, then download it or its source code.",
+  "manager": {
+    "url": "https://github.com/WillTheHunter/MHF-Mod-Manager",
+    "label": "Get the Mod Manager",
+    "note": "Most mods here are added through the Mod Manager. Set it up first."
+  },
+  "issues_url": "",
+  "games": [
+    { "id": "fw5", "name": "Forward.5" },
+    { "id": "g52", "name": "G5.2" }
+  ],
+  "categories": ["Party", "Quality of life", "Display"]
+}

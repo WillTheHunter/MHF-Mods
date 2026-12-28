@@ -6,7 +6,7 @@
     "label": "Get the Mod Manager",
     "note": "Most mods here are added through the Mod Manager. Set it up first."
   },
-  "issues_url": "",
+  "issues_url": "https://github.com/WillTheHunter/MHF-Mods",
   "games": [
     { "id": "fw5", "name": "Forward.5" },
     { "id": "g52", "name": "G5.2" }

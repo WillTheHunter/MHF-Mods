@@ -28,6 +28,11 @@ async function load() {
   return r.json();
 }
 
+// "Report a problem" button; left out when site.json has no issues_url
+const report = site => site.issues_url ? el("div", { class: "report" },
+  el("a", { class: "btn ghost", href: site.issues_url }, "Report a problem"),
+  el("span", {}, "Something broken? Tell me on GitHub.")) : null;
+
 /* ---------- catalogue ---------- */
 function catalog(data) {
   const { site, mods } = data;
@@ -82,7 +87,8 @@ function catalog(data) {
       el("p", {}, site.intro),
       el("div", { class: "manager" },
         el("a", { class: "btn", href: site.manager.url }, site.manager.label),
-        el("span", {}, site.manager.note))),
+        el("span", {}, site.manager.note)),
+      report(site)),
     tabs, chips, list);
   draw();
 }
@@ -219,7 +225,7 @@ async function modPage(data) {
           el("a", { href: path(x.url), download: x.file }, x.file), " (" + size(x.size) + ")")))) : null),
     bar, readme, source,
     // replaceChildren() would print a null as the word "null", so the footer is only added when it exists
-    ...(site.issues_url ? [el("footer", {}, el("a", { href: site.issues_url }, "Report a problem"))] : []));
+    ...(site.issues_url ? [el("footer", {}, report(site))] : []));
 
   const hash = decodeURIComponent(location.hash);
   show(hash === "#source" ? "source" : "readme");

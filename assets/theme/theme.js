@@ -8,7 +8,7 @@
   document.body.insertAdjacentHTML("afterbegin", `
   <header id="header">
     <div class="header-title"><a class="willys-text" href="index.html" aria-label="WillTheHunter's Frontier mods, home">${title}</a></div>
-    <p class="monster-hunter-text">Personal site for Monster Hunter</p>
+    <p class="monster-hunter-text">GitHub page for hosting mods</p>
   </header>
   <nav id="side" aria-label="Site"><ul>${link("index.html", "Home")}${link("index.html?game=fw5", "Forward.5")}${link("index.html?game=g52", "G5.2")}
     ${link("https://github.com/WillTheHunter/MHF-Mod-Manager", "Mod Manager")}${link("https://github.com/WillTheHunter/MHF-Mods", "Report a problem")}</ul></nav>`);

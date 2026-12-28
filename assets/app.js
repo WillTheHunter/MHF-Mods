@@ -83,7 +83,7 @@ function catalog(data) {
 
   app.replaceChildren(
     el("header", { class: "hero" },
-      el("h1", {}, site.title),
+      el("h1", {}, site.heading || site.title),
       el("p", {}, site.intro),
       el("div", { class: "manager" },
         el("a", { class: "btn", href: site.manager.url }, site.manager.label),

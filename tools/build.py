@@ -41,9 +41,21 @@ def mod_json_in(release):
         sys.exit(f"{release.relative_to(ROOT)} could not be read: {e}")
 
 
+def marked_version(stem):
+    """The version a release file name marks with a "v": TrueRaw_G5.2_v1.1.0 -> 1.1.0 (not the game version 5.2)."""
+    found = re.findall(r"(?<![A-Za-z0-9])v(\d+(?:\.\d+)+)", stem, re.I)
+    return found[-1] if found else ""
+
+
+def file_version(stem):
+    """Marked version if there is one, otherwise the last dotted number in the name (or "")."""
+    found = re.findall(r"(?<![\d.])(\d+(?:\.\d+)+)(?![\d.])", stem)
+    return marked_version(stem) or (found[-1] if found else "")
+
+
 def version_key(p):
-    found = re.search(r"v?(\d+(?:\.\d+)+)", p.stem)
-    return tuple(int(x) for x in found.group(1).split(".")) if found else ()
+    v = file_version(p.stem)
+    return tuple(int(x) for x in v.split(".")) if v else ()
 
 
 def is_text(data):
@@ -67,7 +79,7 @@ def build_mod(game, folder):
                       key=lambda p: (version_key(p), p.suffix.lower() == ".zip", p.name), reverse=True)
     packaged = mod_json_in(releases[0]) if releases else {}
     meta = packaged or read_json(src / "mod.json")
-    found = re.search(r"v?(\d+(?:\.\d+)+)", releases[0].stem) if releases else None
+    stem = releases[0].stem if releases else ""
 
     target = OUT / base
     target.mkdir(parents=True)
@@ -94,7 +106,8 @@ def build_mod(game, folder):
         "summary": info.get("summary") or meta.get("description") or "",
         "category": category,
         "author": info.get("author") or meta.get("author") or "",
-        "version": (found.group(1) if found else "") or meta.get("version") or info.get("version") or "",
+        # a "v1.2.3" in the file name wins; then mod.json; a bare dotted number in the name is the last resort
+        "version": marked_version(stem) or meta.get("version") or info.get("version") or file_version(stem),
         "note": info.get("note", ""),
         "replaces": info.get("replaces", []),
         "readme": (folder / "README.md").is_file(),

@@ -205,6 +205,8 @@ async function modPage(data) {
     tab("readme", "Read me"), tab("source", "Source code"));
 
   const fact = (k, v) => v ? el("div", {}, el("dt", {}, k), el("dd", {}, v)) : null;
+  // "A, B" / "A & B" / "A and B" / "A + B" / "A; B" -> more than one author
+  const authorCount = a => String(a || "").split(/\s*(?:,|;|&|\+|\/|\band\b)\s*/i).filter(Boolean).length;
   app.replaceChildren(
     el("nav", {},
       el("a", { href: "index.html?game=" + m.game }, "All " + game + " mods"),
@@ -213,7 +215,7 @@ async function modPage(data) {
       el("h1", {}, m.name),
       el("p", {}, m.summary),
       el("dl", {}, fact("Game", game), fact("Category", el("span", {}, gem(m.category), m.category)),
-        fact("Version", m.version), fact("Author", m.author)),
+        fact("Version", m.version), fact(authorCount(m.author) > 1 ? "Authors" : "Author", m.author)),
       m.note ? el("p", { class: "note" }, m.note) : null,
       el("div", { class: "actions" },
         rel ? el("a", { class: "btn", href: path(rel.url), download: rel.file }, "Download mod", el("small", {}, size(rel.size)))

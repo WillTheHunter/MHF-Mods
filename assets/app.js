@@ -218,7 +218,8 @@ async function modPage(data) {
         el("ul", {}, ...m.releases.slice(1).map(x => el("li", {},
           el("a", { href: path(x.url), download: x.file }, x.file), " (" + size(x.size) + ")")))) : null),
     bar, readme, source,
-    site.issues_url ? el("footer", {}, el("a", { href: site.issues_url }, "Report a problem")) : null);
+    // replaceChildren() would print a null as the word "null", so the footer is only added when it exists
+    ...(site.issues_url ? [el("footer", {}, el("a", { href: site.issues_url }, "Report a problem"))] : []));
 
   const hash = decodeURIComponent(location.hash);
   show(hash === "#source" ? "source" : "readme");

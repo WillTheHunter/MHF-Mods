@@ -33,6 +33,46 @@ const report = site => site.issues_url ? el("div", { class: "report" },
   el("a", { class: "btn ghost", href: site.issues_url }, "Report a problem"),
   el("span", {}, "Something broken? Tell me on GitHub.")) : null;
 
+const newIcon = m => m.fresh ? el("img", { class: "new-icon", src: "assets/theme/new.png", alt: "New", width: "60", height: "19" }) : null;
+
+// The top of the home page and of each game's list
+const hero = site => el("header", { class: "hero" },
+  el("h1", {}, site.heading || site.title),
+  el("p", {}, site.intro),
+  el("div", { class: "manager" },
+    el("a", { class: "btn", href: site.manager.url }, site.manager.label),
+    el("span", {}, site.manager.note)),
+  report(site));
+
+/* ---------- home: what was added or updated, and when ---------- */
+function home(data) {
+  const { site, mods } = data;
+  const updates = data.updates || [];
+  document.title = site.title;
+  const day = iso => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  function row(item, latest) {
+    const m = mods.find(x => x.game === item.game && x.id === item.id);
+    const game = site.games.find(g => g.id === m.game).name;
+    const what = item.kind === "new" ? "New mod" : "Updated";
+    const rel = m.releases[0];
+    return el("li", {},
+      el("div", { class: "what" },
+        el("a", { class: "name", href: modUrl(m) }, m.name), latest ? newIcon(m) : null,
+        el("p", {}, m.summary)),
+      el("div", { class: "get" },
+        el("span", { class: "ver" }, [game, what, item.version && "version " + item.version].filter(Boolean).join(", ")),
+        latest ? el("a", { class: "btn small", href: path(rel.url), download: rel.file, "aria-label": "Download " + m.name + " for " + game }, "Download") : null));
+  }
+  const section = (u, i) => el("section", { class: "update" },
+    el("h2", {}, (i ? "" : "Latest update, ") + day(u.date)),
+    el("ul", { class: "mods" }, ...u.items.map(item => row(item, i === 0))));
+
+  app.replaceChildren(
+    hero(site),
+    ...(updates.length ? updates.map(section) : [el("p", { class: "note" }, "No releases have been added yet.")]));
+}
+
 /* ---------- catalogue ---------- */
 function catalog(data) {
   const { site, mods } = data;
@@ -73,7 +113,7 @@ function catalog(data) {
     const rel = m.releases[0];
     return el("li", {},
       el("div", { class: "what" },
-        el("a", { class: "name", href: modUrl(m) }, m.name),
+        el("a", { class: "name", href: modUrl(m) }, m.name), newIcon(m),
         el("p", {}, m.summary)),
       el("div", { class: "get" },
         m.version ? el("span", { class: "ver" }, "Version " + m.version) : null,
@@ -81,15 +121,7 @@ function catalog(data) {
             : el("span", { class: "ver" }, "No release yet")));
   }
 
-  app.replaceChildren(
-    el("header", { class: "hero" },
-      el("h1", {}, site.heading || site.title),
-      el("p", {}, site.intro),
-      el("div", { class: "manager" },
-        el("a", { class: "btn", href: site.manager.url }, site.manager.label),
-        el("span", {}, site.manager.note)),
-      report(site)),
-    tabs, chips, list);
+  app.replaceChildren(hero(site), tabs, chips, list);
   draw();
 }
 
@@ -212,7 +244,7 @@ async function modPage(data) {
       el("a", { href: "index.html?game=" + m.game }, "All " + game + " mods"),
       el("a", { href: site.manager.url }, "Mod Manager")),
     el("header", { class: "mod-head" },
-      el("h1", {}, m.name),
+      el("h1", {}, m.name, newIcon(m)),
       el("p", {}, m.summary),
       el("dl", {}, fact("Game", game), fact("Category", el("span", {}, gem(m.category), m.category)),
         fact("Version", m.version), fact(authorCount(m.author) > 1 ? "Authors" : "Author", m.author)),
@@ -234,7 +266,9 @@ async function modPage(data) {
   if (hash.startsWith("#r-")) document.getElementById(hash.slice(1))?.scrollIntoView();
 }
 
-load().then(d => document.body.dataset.page === "mod" ? modPage(d) : catalog(d)).catch(err => {
+// index.html is the home page; index.html?game=... lists that game's mods
+const view = document.body.dataset.page === "mod" ? modPage : new URLSearchParams(location.search).has("game") ? catalog : home;
+load().then(view).catch(err => {
   console.error(err);
   app.replaceChildren(el("p", { class: "note" },
     "The mod list didn't load. If you opened this file from your computer, run: python tools/build.py --serve"));

@@ -12,7 +12,7 @@ Each mod is a folder mods/<game>/<mod-id>/ with:
     release/     the download files (.zip, .7z, .rar, .exe, .pyw)
 Anything info.json leaves out is read from mod.json (inside the release zip, or in src/).
 """
-import functools, http.server, json, re, shutil, sys, zipfile
+import functools, http.server, json, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +118,59 @@ def build_mod(game, folder):
     }
 
 
+def git(*args):
+    """Output of a git command in the repository, or None if this folder isn't a git checkout."""
+    try:
+        return subprocess.run(["git", "-C", str(ROOT), "-c", "core.quotepath=false", *args],
+                              capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def update_history(mods):
+    """What changed on which day, newest first, worked out from the commits that added release files.
+
+    A mod is "new" on the first day it has a release and "updated" on every later day a release
+    file is added or replaced. Editing source code or a read me doesn't count.
+    """
+    if (git("rev-parse", "--is-shallow-repository") or "").strip() == "true":
+        sys.exit("The update dates need the full git history. "
+                 "In .github/workflows/pages.yml, give actions/checkout 'fetch-depth: 0'.")
+    log = git("log", "--reverse", "-M", "--name-status", "--format=@%cs", "--", "mods") or ""
+    days, date = {}, ""
+    for line in log.splitlines():
+        if line.startswith("@"):
+            date = line[1:]
+            continue
+        parts = line.split("\t")
+        # skip blank lines, deletions and files that were only moved (same content)
+        if len(parts) < 2 or parts[0] in ("D", "R100"):
+            continue
+        path = parts[-1].split("/")
+        if len(path) != 5 or path[3] != "release" or Path(path[4]).suffix.lower() not in RELEASES:
+            continue
+        days.setdefault(date, {})[(path[1], path[2])] = marked_version(Path(path[4]).stem)
+
+    current = {(m["game"], m["id"]): m for m in mods if m["releases"]}
+    seen, updates = set(), []
+    for date in sorted(days):
+        items = []
+        for key, version in days[date].items():
+            if key in current:
+                items.append({"game": key[0], "id": key[1], "kind": "updated" if key in seen else "new",
+                              "version": version or current[key]["version"]})
+            seen.add(key)
+        if items:
+            items.sort(key=lambda i: (i["kind"] != "new", current[(i["game"], i["id"])]["name"].lower()))
+            updates.append({"date": date, "items": items})
+    updates.reverse()
+    # the "new" icon stays on everything in the latest update until the next one
+    latest = {(i["game"], i["id"]) for i in updates[0]["items"]} if updates else set()
+    for m in mods:
+        m["fresh"] = (m["game"], m["id"]) in latest
+    return updates
+
+
 def build():
     site = read_json(ROOT / "site.json")
     shutil.rmtree(OUT, ignore_errors=True)
@@ -142,9 +195,10 @@ def build():
             mods.append(mod)
     mods.sort(key=lambda m: m["name"].lower())
 
+    updates = update_history(mods)
     (OUT / "data").mkdir()
     (OUT / "data" / "catalog.json").write_text(
-        json.dumps({"site": site, "categories": categories, "mods": mods}, indent=1), encoding="utf-8")
+        json.dumps({"site": site, "categories": categories, "mods": mods, "updates": updates}, indent=1), encoding="utf-8")
     for m in mods:
         print(f"  {m['game']}/{m['id']}: {len(m['files'])} source files, "
               f"{'release ' + m['releases'][0]['file'] if m['releases'] else 'NO RELEASE FILE'}")

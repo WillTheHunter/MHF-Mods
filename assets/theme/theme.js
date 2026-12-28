@@ -1,27 +1,25 @@
 "use strict";
 (() => {
   const A = "assets/theme/";
-  const letters = [..."THE WILLPOWER"].map(c => c === " " ? '<span class="gap"></span>'
-    : `<span class="mhfu-letter-container"><img class="mhfu-letter" src="${A}letters/${c}.png" alt=""></span>`).join("");
+  const word = w => `<span class="word">${[...w].map(c =>
+    `<span class="mhfu-letter-container"><img class="mhfu-letter" src="${A}letters/${c === "'" ? "Apostrophe" : c}.png" alt=""></span>`).join("")}</span>`;
+  const title = ["WILLTHEHUNTER'S", "FRONTIER", "MODS"].map(word).join("");
   const link = (href, text) => `<li><a class="monster-hunter-nav" href="${href}">${text}</a></li>`;
   document.body.insertAdjacentHTML("afterbegin", `
   <header id="header">
-    <div class="header-title"><a class="willys-text" href="index.html" aria-label="The Willpower, home">${letters}</a></div>
+    <div class="header-title"><a class="willys-text" href="index.html" aria-label="WillTheHunter's Frontier mods, home">${title}</a></div>
     <p class="monster-hunter-text">Personal site for Monster Hunter</p>
-    <nav><ul>${link("index.html", "Home")}${link("index.html?game=fw5", "Forward.5")}${link("index.html?game=g52", "G5.2")}
-      <li class="dropdown"><a class="monster-hunter-nav" href="#" onclick="return false">Extra</a><ul class="dropdown-content">
-        ${link("https://github.com/WillTheHunter/MHF-Mod-Manager", "Mod Manager")}${link("https://github.com/WillTheHunter/MHF-Mods", "Report a problem")}
-      </ul></li></ul></nav>
-  </header>`);
+  </header>
+  <nav id="side" aria-label="Site"><ul>${link("index.html", "Home")}${link("index.html?game=fw5", "Forward.5")}${link("index.html?game=g52", "G5.2")}
+    ${link("https://github.com/WillTheHunter/MHF-Mod-Manager", "Mod Manager")}${link("https://github.com/WillTheHunter/MHF-Mods", "Report a problem")}</ul></nav>`);
   document.body.insertAdjacentHTML("beforeend", `
-  <button id="toggleBarsBtn" class="monster-hunter-nav" type="button">Hide Bars</button>
+  <div id="jump"><button id="toTop" type="button">▲ Top</button><button id="toBottom" type="button">▼ Bottom</button></div>
   <footer id="sitefooter">
     <div class="footer-content"><p class="footer-text"><span class="monster-hunter-footer">Copyright © WillTheHunter</span> <span class="footer-year">2026</span></p>
     <img class="footer-logo" src="${A}logo1.png" alt=""></div>
     <button id="themeToggle" class="footer-theme-toggle" type="button" aria-label="Toggle dark or light theme"><img class="theme-icon" alt=""></button>
   </footer>`);
   const $ = id => document.getElementById(id);
-  const header = $("header"), footer = $("sitefooter"), bars = $("toggleBarsBtn");
   const icon = document.querySelector(".theme-icon");
   const setTheme = dark => {
     document.body.classList.toggle("dark-theme", dark);
@@ -32,12 +30,6 @@
   let saved; try { saved = localStorage.getItem("theme"); } catch {}
   setTheme(saved === "dark");
   $("themeToggle").onclick = () => setTheme(!document.body.classList.contains("dark-theme"));
-  bars.onclick = () => {
-    const hide = !header.hidden;
-    header.hidden = footer.hidden = hide;
-    bars.textContent = hide ? "Show Bars" : "Hide Bars";
-    fit();
-  };
-  const fit = () => document.body.style.setProperty("--top", (header.hidden ? 20 : header.offsetHeight + 24) + "px");
-  new ResizeObserver(fit).observe(header);
+  $("toTop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+  $("toBottom").onclick = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
 })();

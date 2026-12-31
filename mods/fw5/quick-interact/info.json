@@ -2,7 +2,7 @@
   "name": "Quick Interact",
   "category": "Quality of life",
   "author": "WillTheHunter, Relial (original)",
-  "summary": "Hotkeys for town NPCs and objects, the Legendary Artisan in town every day, and Hunter Bento with a quest accepted.",
+  "summary": "Hotkeys for town NPCs and objects, the Legendary Artisan in town every day, Hunter Bento with a quest accepted, and daily quests that stay visible.",
   "replaces": [
     "https://github.com/WillTheHunter/MHF-Quick-Interact"
   ]

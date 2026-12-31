@@ -15,6 +15,7 @@
 
 static volatile DWORD late_bento;     /* cooked while a quest was accepted: low word, high word */
 static int covered;                   /* the accepted quest has your bento */
+static void share_forget(void);
 
 static int bento_valid(DWORD v) { WORD a = LOWORD(v); return a == 0xFFFF || a == 0xFFFE || (a && HIWORD(v)); }
 
@@ -24,18 +25,22 @@ static void put_quest_bento(DWORD base, DWORD v) {
 
 /* called every few milliseconds; returns 1 while the warning should show */
 static int bento_tick(const MHFCore *C, DWORD base, int in_town, int fix) {
-    static DWORD last_has, last_mine, free_since, at_accept; static int was_accepted;
+    static DWORD last_has, last_mine, free_since, at_accept; static int was_accepted, had_quest;
     DWORD info = rd32(base + F5_PLAYER_INFO), lobby = rd32(base + F5_LOBBY_STATE), now = GetTickCount();
     if (!info || !lobby) return 0;
     DWORD mine = rd32(info + PI_BENTO);
     int has = bento_valid(mine), accepted = rd8(lobby + 0x9EB3) != 0;
     if (has) { last_has = now ? now : 1; if (!accepted) last_mine = mine; }
+    if (accepted) had_quest = 1;
     if (!accepted) {
         was_accepted = 0;
         covered = 0;
         if (!in_town) free_since = 0;
         else if (!free_since) free_since = now ? now : 1;
-        else if (now - free_since > 1000) late_bento = 0;          /* quest given up or finished */
+        else if (now - free_since > 1000) {                        /* quest given up or finished */
+            late_bento = 0;
+            if (had_quest) { had_quest = 0; share_forget(); }
+        }
         return 0;
     }
     free_since = 0;
@@ -50,7 +55,7 @@ static int bento_tick(const MHFCore *C, DWORD base, int in_town, int fix) {
         put_quest_bento(base, mine);
         MHF_LOG(C, "bento: cooked with the quest accepted (%08X), added to the quest", (unsigned)mine);
     }
-    if (has) covered = 1;
+    if (has || bento_valid(rd32(base + RVA_QUEST_BENTO))) covered = 1;   /* yours, or the host's */
     return in_town && !covered && rd8(lobby + LS_MEAL) != 1;
 }
 #endif

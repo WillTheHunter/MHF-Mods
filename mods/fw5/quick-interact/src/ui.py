@@ -35,11 +35,12 @@ class Page(QWidget):
         row = QWidget(); hw = QHBoxLayout(row); hw.setContentsMargins(0, 0, 0, 0)
         self.warn = QCheckBox("Yellow warning if a quest is accepted without a bento"); hw.addWidget(self.warn)
         self.corner = QComboBox(); self.corner.addItems(CORNERS); hw.addWidget(self.corner); hw.addStretch(); v.addWidget(row)
+        self.daily = QCheckBox("Keep daily quests up to date"); v.addWidget(self.daily)
         self.status = QLabel(""); self.status.setWordWrap(True); self.status.setStyleSheet("color:#e7c98b;font-size:13px;"); v.addWidget(self.status)
         sc = QScrollArea(); sc.setWidgetResizable(True); sc.setMinimumHeight(340 if compact else 0); inner = QWidget()
         self.col = QVBoxLayout(inner); self.col.setSpacing(5 if compact else 12); self.col.setContentsMargins(0, 0, 8, 0); sc.setWidget(inner); v.addWidget(sc, 1); self.scroll = sc
         self.load()
-        for c in (self.artisan, self.bento, self.warn): c.toggled.connect(self.set_option)
+        for c in (self.artisan, self.bento, self.warn, self.daily): c.toggled.connect(self.set_option)
         self.corner.currentIndexChanged.connect(self.set_option)
         self.timer = QTimer(self); self.timer.timeout.connect(self.refresh); self.timer.start(500); self.refresh()
 
@@ -67,7 +68,7 @@ class Page(QWidget):
                     desc = "%s, area %s" % (OBJ_NAMES.get(kind, "object type %d" % kind), a[2])
                 self.targets.append((tid, desc))
             except (ValueError, IndexError): pass
-        self.binds = {}; opts = {"artisan": True, "bento": True, "bentowarn": True}; corner = 1
+        self.binds = {}; opts = {"artisan": True, "bento": True, "bentowarn": True, "daily": True}; corner = 1
         if self.mtime("binds.txt") is None: self.binds = {i: list(b) for i, b in enumerate(DEFAULTS)}
         for line in self.read_lines("binds.txt"):
             a = line.split()
@@ -77,12 +78,12 @@ class Page(QWidget):
                 elif a[0] == "bind" and 0 <= int(a[1]) < NBINDS: self.binds[int(a[1])] = [int(x) for x in a[2:7]]    # vk mods auto type id
             except (ValueError, IndexError): pass
         self.corner.blockSignals(True); self.corner.setCurrentIndex(corner); self.corner.blockSignals(False)
-        for c, k in ((self.artisan, "artisan"), (self.bento, "bento"), (self.warn, "bentowarn")):
+        for c, k in ((self.artisan, "artisan"), (self.bento, "bento"), (self.warn, "bentowarn"), (self.daily, "daily")):
             c.blockSignals(True); c.setChecked(opts[k]); c.blockSignals(False)
         self.rebuild()
     def save_binds(self):
         out = ["artisan %d" % self.artisan.isChecked(), "bento %d" % self.bento.isChecked(),
-               "bentowarn %d" % self.warn.isChecked(), "corner %d" % self.corner.currentIndex()]
+               "bentowarn %d" % self.warn.isChecked(), "corner %d" % self.corner.currentIndex(), "daily %d" % self.daily.isChecked()]
         for i in sorted(self.binds):
             b = self.binds[i]
             if not b[0] and not b[3]: b = [0, 0, 1, 0, 0]       # an empty bind is still written so that it stays on the page

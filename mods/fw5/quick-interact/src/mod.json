@@ -1,9 +1,9 @@
 {
  "id": "quick_interact_f5",
  "name": "Quick Interact (F.5)",
- "version": "1.1.0",
+ "version": "1.2.0",
  "author": "WillTheHunter, Relial (original)",
- "description": "Use town NPCs and objects from a distance with hotkeys, keep the Legendary Artisan in town every day and make Hunter Bento work with a quest accepted, with a warning if you have none.",
+ "description": "Use town NPCs and objects from a distance with hotkeys, keep the Legendary Artisan in town every day and make Hunter Bento work with a quest accepted (for the whole party), with a warning if you have none, and keep daily quests from going missing.",
  "categories": [
   "Quality of life"
  ],

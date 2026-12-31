@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 #include "bento.h"
+#include "share.h"
+#include "daily.h"
 #include "warn.h"
 #define NBINDS 16
 #define REQ_TARGET 1000      /* fire request for a saved target: REQ_TARGET + its id */
@@ -21,7 +23,7 @@ enum { T_NONE, T_NPC, T_OBJ, T_CAPTURED };
 typedef struct { int vk, mods, automatic, type, id; } Bind;       /* mods: 1 shift, 2 alt */
 static const MHFCore *C; static DWORD base; static HANDLE th; static volatile LONG stop;
 static CRITICAL_SECTION cs;
-static volatile LONG bento = 1, bentowarn = 1, corner = 1;
+static volatile LONG bento = 1, bentowarn = 1, corner = 1, daily = 1;
 /* "is Hunter Bento allowed?" (mhfo+0x6C620): the conditional jump taken when a quest is accepted */
 #define BENTO_JNE 0x6C640u
 static const BYTE BENTO_ORIG[2] = { 0x75, 0x0F }, BENTO_OPEN[2] = { 0x90, 0x90 };
@@ -40,7 +42,7 @@ static void status(const char *fmt, ...) {
     MHF_LOG(C, "%s", msg);
 }
 static void default_binds(void) {
-    memset(binds, 0, sizeof binds); artisan = 1; bento = 1; bentowarn = 1; corner = 1;
+    memset(binds, 0, sizeof binds); artisan = 1; bento = 1; bentowarn = 1; corner = 1; daily = 1;
     for (int i = 0; i < NBINDS; i++) binds[i].automatic = 1;
     binds[0] = (Bind){ VK_F9, 0, 1, T_NPC, ARTISAN_NPC };
     binds[1] = (Bind){ VK_F10, 0, 1, T_OBJ, 0x35 };
@@ -51,11 +53,12 @@ static void load_binds(void) {
     EnterCriticalSection(&cs);
     if (!fp) default_binds();
     else {
-        memset(binds, 0, sizeof binds); artisan = 1; bento = 1; bentowarn = 1; corner = 1;
+        memset(binds, 0, sizeof binds); artisan = 1; bento = 1; bentowarn = 1; corner = 1; daily = 1;
         while (fgets(line, sizeof line, fp)) {
             int n, v, m, au, t, id;
             if (sscanf(line, "artisan %d", &v) == 1) artisan = v != 0;
             else if (sscanf(line, "bento %d", &v) == 1) bento = v != 0;
+            else if (sscanf(line, "daily %d", &v) == 1) daily = v != 0;
             else if (sscanf(line, "bentowarn %d", &v) == 1) bentowarn = v != 0;
             else if (sscanf(line, "corner %d", &v) == 1) corner = v & 3;
             else if (sscanf(line, "bind %d %d %d %d %d %d", &n, &v, &m, &au, &t, &id) == 6 && n >= 0 && n < NBINDS && t >= 0 && t <= T_CAPTURED)
@@ -67,7 +70,7 @@ static void load_binds(void) {
 }
 static void save_binds(void) {
     char f[MAX_PATH], line[96]; path(f, "binds.txt"); FILE *fp = fopen(f, "w"); if (!fp) return;
-    wsprintfA(line, "artisan %d\nbento %d\nbentowarn %d\ncorner %d\n", (int)artisan, (int)bento, (int)bentowarn, (int)corner); fputs(line, fp);
+    wsprintfA(line, "artisan %d\nbento %d\nbentowarn %d\ncorner %d\ndaily %d\n", (int)artisan, (int)bento, (int)bentowarn, (int)corner, (int)daily); fputs(line, fp);
     for (int i = 0; i < NBINDS; i++) {
         Bind b = binds[i]; if (!b.vk && !b.type) continue;
         wsprintfA(line, "bind %d %d %d %d %d %d\n", i, b.vk, b.mods, b.automatic, b.type, b.id); fputs(line, fp);
@@ -201,6 +204,8 @@ static DWORD action(int site, DWORD pl) {
         DWORD obj = *(DWORD*)(pl + PL_OBJ);                             /* clan entrance with a quest accepted softlocks the game */
         if (obj && rd16(obj + 2) == 0x39 && f5_quest_accepted(base)) { *(DWORD*)(pl + PL_OBJ) = 0; *(DWORD*)(pl + PL_TARGET) = 0; }
     }
+    if (bento && info && pl == base + F5_PLAYERS + rd8(info + 0xAF8) * F5_PLAYER_SIZE && in_town()) share_tick(C, base);
+    if (daily && info && pl == base + F5_PLAYERS + rd8(info + 0xAF8) * F5_PLAYER_SIZE && in_town()) daily_tick(C, base);
     volatile DWORD *btn = (volatile DWORD*)(base + F5_BUTTONS); int added = 0;
     if (press && !(*btn & F5_BTN_TALK)) { *btn |= F5_BTN_TALK; added = 1; }
     DWORD r = next_action[site](pl);
@@ -272,6 +277,8 @@ __declspec(dllexport) int __cdecl ModInit(const MHFCore *core) {
         if (MHF_HOOK_CALL(C, ACTION_SITES[i], PLAYER_ACTION, h[i], (void**)&next_action[i])) { MHF_LOG(C, "hook %d failed (different game build?)", i); return -1; }
     for (int i = 0; i < 2; i++) if (MHF_HOOK_REGS(C, SPAWN_SITES[i], SPAWNER, 0, on_spawn, NULL)) MHF_LOG(C, "NPC spawn hook %d failed", i);
     if (MHF_HOOK_REGS(C, RVA_BENTO_USE, RVA_BENTO_FN, 0, on_bento_use, NULL)) MHF_LOG(C, "bento hook failed: a late bento may not apply");
+    if (MHF_HOOK_REGS(C, RVA_CALL_SET_BLOCK, RVA_STAGE_SET, 0x18, on_set_block, NULL) ||
+        MHF_HOOK_REGS(C, RVA_CALL_RESERVE, RVA_STAGE_RESERVE, 0x10, on_reserve, NULL)) MHF_LOG(C, "quest hooks failed: a late bento stays with you");
     stop = 0; th = CreateThread(NULL, 0, worker, NULL, 0, NULL);
     status("Quick Interact is running");
     return 0;

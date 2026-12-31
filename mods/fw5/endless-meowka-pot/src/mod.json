@@ -1,0 +1,15 @@
+{
+ "id": "meowka_pot_f5",
+ "name": "Endless Meowka Pot (F.5)",
+ "version": "1.0.0",
+ "author": "WillTheHunter",
+ "description": "A rented Lucky or Super Meowka Pot never runs out of uses.",
+ "categories": [
+  "Quality of life"
+ ],
+ "targets": {
+  "F5": {
+   "dll": "meowka_f5.dll"
+  }
+ }
+}

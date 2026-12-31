@@ -1,0 +1,29 @@
+{
+ "id": "set_decorations",
+ "categories": [
+  "Quality of Life"
+ ],
+ "name": "Set Decorations",
+ "version": "1.0.0",
+ "author": "WillTheHunter",
+ "description": "Equipment sets remember their decorations and Poogie cuffs: register a set, and loading it puts them back",
+ "targets": {
+  "F5": {
+   "dll": "setdeco_f5.dll"
+  }
+ },
+ "config": [
+  {
+   "key": "apply",
+   "type": "bool",
+   "label": "Change decorations when a set is loaded (off = only write to log.txt what would change)",
+   "default": 1
+  },
+  {
+   "key": "cuffs",
+   "type": "bool",
+   "label": "Also remember and restore Poogie cuffs",
+   "default": 1
+  }
+ ]
+}

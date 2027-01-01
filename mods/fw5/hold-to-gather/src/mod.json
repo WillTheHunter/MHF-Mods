@@ -1,10 +1,13 @@
 {
- "id": "hold_to_gather", "name": "Hold to Gather", "version": "1.0.0", "author": "WillTheHunter",
- "description": "Hold the action or item button to keep gathering, mining, catching bugs and carving",
+ "id": "hold_to_gather", "name": "Hold to Gather", "version": "1.1.0", "author": "WillTheHunter",
+ "description": "Hold the action or item button to keep gathering, mining, catching bugs and carving, or press a key for Auto-Gather",
  "targets": { "F5": {"dll": "hold_to_gather_f5.dll"} },
  "config": [
     {"key":"action_button", "type":"bool", "label":"Hold the action button (gather, mine, catch bugs, carve)", "default":1},
-    {"key":"item_button",   "type":"bool", "label":"Hold the item button (pickaxe, net, any selected item)", "default":1}
+    {"key":"item_button",   "type":"bool", "label":"Hold the item button (pickaxe, net, any selected item)", "default":1},
+    {"key":"auto_key",  "type":"choice", "label":"Auto-Gather on/off key", "default":"End", "options":["End","Delete","Insert","Home","Page Up","Page Down","Scroll Lock","Pause","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","None"]},
+    {"key":"indicator", "type":"bool",   "label":"Show 'Auto-Gather ON' on the game window", "default":1},
+    {"key":"indicator_corner", "type":"choice", "label":"Where to show it", "default":"Top right", "options":["Top left","Top right","Bottom left","Bottom right"]}
  ],
  "categories": ["Quality of Life"]
 }

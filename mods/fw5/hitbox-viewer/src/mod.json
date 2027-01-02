@@ -1,0 +1,340 @@
+{
+ "id": "hitbox_viewer",
+ "name": "Hitbox Viewer",
+ "version": "1.0.0",
+ "author": "WillTheHunter, Relial",
+ "description": "Hitboxes and hurtboxes of hunters and monsters, drawn in 3D",
+ "targets": {
+  "F5": {
+   "dll": "hitbox_viewer_f5.dll"
+  }
+ },
+ "config": [
+  {
+   "key": "monster_hitboxes",
+   "type": "bool",
+   "label": "Monster hitboxes",
+   "default": 1
+  },
+  {
+   "key": "monster_hitbox_color",
+   "type": "choice",
+   "label": "Monster hitbox colour",
+   "default": "Yellow",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "player_hitboxes",
+   "type": "bool",
+   "label": "Hunter hitboxes",
+   "default": 1
+  },
+  {
+   "key": "other_player_hitboxes",
+   "type": "bool",
+   "label": "Include other hunters' hitboxes",
+   "default": 1
+  },
+  {
+   "key": "player_hitbox_color",
+   "type": "choice",
+   "label": "Hunter hitbox colour",
+   "default": "Red",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "player_hurtboxes",
+   "type": "bool",
+   "label": "Hunter hurtboxes",
+   "default": 0
+  },
+  {
+   "key": "other_player_hurtboxes",
+   "type": "bool",
+   "label": "Include other hunters' hurtboxes",
+   "default": 1
+  },
+  {
+   "key": "player_hurtbox_color",
+   "type": "choice",
+   "label": "Hunter hurtbox colour",
+   "default": "Green",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "monster_hurtboxes",
+   "type": "bool",
+   "label": "Monster hurtboxes",
+   "default": 0
+  },
+  {
+   "key": "hurtbox_numbers",
+   "type": "bool",
+   "label": "Number the monster hurtboxes (lower number usually wins)",
+   "default": 0
+  },
+  {
+   "key": "hurtbox_color_by",
+   "type": "choice",
+   "label": "Colour monster hurtboxes by",
+   "default": "Part",
+   "options": [
+    "Part",
+    "Hit zone"
+   ]
+  },
+  {
+   "key": "part0",
+   "type": "bool",
+   "label": "Show part 0",
+   "default": 1
+  },
+  {
+   "key": "part0_color",
+   "type": "choice",
+   "label": "Part 0 colour",
+   "default": "Cyan",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part1",
+   "type": "bool",
+   "label": "Show part 1",
+   "default": 1
+  },
+  {
+   "key": "part1_color",
+   "type": "choice",
+   "label": "Part 1 colour",
+   "default": "Orange",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part2",
+   "type": "bool",
+   "label": "Show part 2",
+   "default": 1
+  },
+  {
+   "key": "part2_color",
+   "type": "choice",
+   "label": "Part 2 colour",
+   "default": "Light green",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part3",
+   "type": "bool",
+   "label": "Show part 3",
+   "default": 1
+  },
+  {
+   "key": "part3_color",
+   "type": "choice",
+   "label": "Part 3 colour",
+   "default": "Blue",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part4",
+   "type": "bool",
+   "label": "Show part 4",
+   "default": 1
+  },
+  {
+   "key": "part4_color",
+   "type": "choice",
+   "label": "Part 4 colour",
+   "default": "Purple",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part5",
+   "type": "bool",
+   "label": "Show part 5",
+   "default": 1
+  },
+  {
+   "key": "part5_color",
+   "type": "choice",
+   "label": "Part 5 colour",
+   "default": "White",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part6",
+   "type": "bool",
+   "label": "Show part 6",
+   "default": 1
+  },
+  {
+   "key": "part6_color",
+   "type": "choice",
+   "label": "Part 6 colour",
+   "default": "Light red",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "part7",
+   "type": "bool",
+   "label": "Show part 7",
+   "default": 1
+  },
+  {
+   "key": "part7_color",
+   "type": "choice",
+   "label": "Part 7 colour",
+   "default": "Pink",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "opacity",
+   "type": "int",
+   "label": "Opacity (percent)",
+   "default": 40,
+   "min": 5,
+   "max": 100
+  },
+  {
+   "key": "draw_on_top",
+   "type": "bool",
+   "label": "Draw through walls and models",
+   "default": 1
+  }
+ ],
+ "categories": [
+  "Display"
+ ]
+}

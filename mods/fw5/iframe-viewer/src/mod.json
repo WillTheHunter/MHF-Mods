@@ -1,0 +1,200 @@
+{
+ "id": "iframe_viewer",
+ "name": "Iframe Viewer",
+ "version": "1.0.0",
+ "author": "WillTheHunter, Relial",
+ "description": "Bars for invincibility frames and hitstop, and a hit indicator for when you are or would be getting hit",
+ "targets": {
+  "F5": {
+   "dll": "iframe_viewer_f5.dll"
+  }
+ },
+ "config": [
+  {
+   "key": "edit_mode",
+   "type": "bool",
+   "label": "Edit mode: show every element so you can place it",
+   "default": 0
+  },
+  {
+   "key": "iframes_number",
+   "type": "bool",
+   "label": "Show the iframe duration next to the bar",
+   "default": 1
+  },
+  {
+   "key": "iframes_on",
+   "type": "bool",
+   "label": "Iframe bar",
+   "default": 1
+  },
+  {
+   "key": "iframes_x",
+   "type": "int",
+   "label": "Iframe bar: left/right from centre",
+   "default": 0,
+   "min": -2000,
+   "max": 2000
+  },
+  {
+   "key": "iframes_y",
+   "type": "int",
+   "label": "Iframe bar: distance from top",
+   "default": 200,
+   "min": 0,
+   "max": 2000
+  },
+  {
+   "key": "iframes_width",
+   "type": "int",
+   "label": "Iframe bar: width",
+   "default": 200,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "key": "iframes_height",
+   "type": "int",
+   "label": "Iframe bar: height",
+   "default": 20,
+   "min": 2,
+   "max": 200
+  },
+  {
+   "key": "iframes_color",
+   "type": "choice",
+   "label": "Iframe bar: colour",
+   "default": "Green",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "hitstop_on",
+   "type": "bool",
+   "label": "Hitstop bar",
+   "default": 1
+  },
+  {
+   "key": "hitstop_x",
+   "type": "int",
+   "label": "Hitstop bar: left/right from centre",
+   "default": 0,
+   "min": -2000,
+   "max": 2000
+  },
+  {
+   "key": "hitstop_y",
+   "type": "int",
+   "label": "Hitstop bar: distance from top",
+   "default": 230,
+   "min": 0,
+   "max": 2000
+  },
+  {
+   "key": "hitstop_width",
+   "type": "int",
+   "label": "Hitstop bar: width",
+   "default": 200,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "key": "hitstop_height",
+   "type": "int",
+   "label": "Hitstop bar: height",
+   "default": 5,
+   "min": 2,
+   "max": 200
+  },
+  {
+   "key": "hitstop_color",
+   "type": "choice",
+   "label": "Hitstop bar: colour",
+   "default": "White",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  },
+  {
+   "key": "hit_on",
+   "type": "bool",
+   "label": "Hit indicator",
+   "default": 1
+  },
+  {
+   "key": "hit_x",
+   "type": "int",
+   "label": "Hit indicator: left/right from centre",
+   "default": 0,
+   "min": -2000,
+   "max": 2000
+  },
+  {
+   "key": "hit_y",
+   "type": "int",
+   "label": "Hit indicator: distance from top",
+   "default": 220,
+   "min": 0,
+   "max": 2000
+  },
+  {
+   "key": "hit_width",
+   "type": "int",
+   "label": "Hit indicator: width",
+   "default": 200,
+   "min": 10,
+   "max": 2000
+  },
+  {
+   "key": "hit_height",
+   "type": "int",
+   "label": "Hit indicator: height",
+   "default": 10,
+   "min": 2,
+   "max": 200
+  },
+  {
+   "key": "hit_color",
+   "type": "choice",
+   "label": "Hit indicator: colour",
+   "default": "Red",
+   "options": [
+    "Yellow",
+    "Red",
+    "Green",
+    "Cyan",
+    "Blue",
+    "White",
+    "Orange",
+    "Purple",
+    "Pink",
+    "Light red",
+    "Light green"
+   ]
+  }
+ ],
+ "categories": [
+  "Display"
+ ]
+}

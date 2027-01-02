@@ -3,6 +3,7 @@
 
 static int on_top, mon_hit, ply_hit, other_hit, mon_hurt, hurt_numbers, by_hzv, ply_hurt, other_hurt, alpha;
 static int part_on[8];
+static int wire;
 static DWORD part_color[8], c_mon_hit, c_ply_hit, c_ply_hurt;
 
 /* ---- meshes: one triangle list, filled and flushed as needed ---- */
@@ -13,7 +14,11 @@ static int nv;
 static void *dev;
 static void flush(void)
 {
-    if (nv) { set_fvf(dev, 0x42); draw_tris(dev, buf, nv / 3, sizeof(V)); nv = 0; }
+    if (!nv) return;
+    set_fvf(dev, 0x42);
+    if (wire) ((HRESULT (WINAPI *)(void *, DWORD, UINT, const void *, UINT))VT(dev, D_DrawPrimitiveUP))(dev, 2 /* LINELIST */, nv / 2, buf, sizeof(V));
+    else draw_tris(dev, buf, nv / 3, sizeof(V));
+    nv = 0;
 }
 
 #define SEG 14
@@ -23,7 +28,7 @@ static DWORD shade(DWORD c, V3 n)
     float k = 0.62f + 0.38f * (0.35f * n.x + 0.85f * n.y + 0.40f * n.z);
     k = k < 0.3f ? 0.3f : k > 1.0f ? 1.0f : k;
     unsigned r = (unsigned)(((c >> 16) & 255) * k), g = (unsigned)(((c >> 8) & 255) * k), b = (unsigned)((c & 255) * k);
-    return ((DWORD)alpha << 24) | (r << 16) | (g << 8) | b;
+    return ((DWORD)(wire ? 255 : alpha) << 24) | (r << 16) | (g << 8) | b;
 }
 static void draw_shape(const Shape *s, DWORD color)
 {
@@ -47,6 +52,14 @@ static void draw_shape(const Shape *s, DWORD color)
         }
     }
     if (nv + (rings - 1) * SEG * 6 > MAXV) flush();
+    if (wire) {                                     /* a cage: a few rings and every second meridian */
+        static const int ring[] = { 3, CAPR, CAPR + 1, CAPR + 3 };
+        for (int k = 0; k < 4; k++)
+            for (int j = 0; j < SEG; j++) { buf[nv++] = grid[ring[k]][j]; buf[nv++] = grid[ring[k]][j + 1]; }
+        for (int j = 0; j < SEG; j += 2)
+            for (int i = 0; i + 1 < rings; i++) { buf[nv++] = grid[i][j]; buf[nv++] = grid[i + 1][j]; }
+        return;
+    }
     for (int i = 0; i + 1 < rings; i++)
         for (int j = 0; j < SEG; j++) {
             buf[nv++] = grid[i][j]; buf[nv++] = grid[i + 1][j]; buf[nv++] = grid[i][j + 1];
@@ -179,6 +192,8 @@ __declspec(dllexport) int __cdecl ModInit(const MHFCore *c)
     other_hurt = MHF_CFG_INT(c, "other_player_hurtboxes", 1);
     char s[16]; MHF_CFG_STR(c, "hurtbox_color_by", s, sizeof s, "Part");
     by_hzv = !lstrcmpiA(s, "Hit zone");
+    MHF_CFG_STR(c, "shape_style", s, sizeof s, "Solid");
+    wire = !lstrcmpiA(s, "Wireframe");
     int pct = MHF_CFG_INT(c, "opacity", 40);
     alpha = (pct < 5 ? 5 : pct > 100 ? 100 : pct) * 255 / 100;
     for (int i = 0; i < 8; i++) {

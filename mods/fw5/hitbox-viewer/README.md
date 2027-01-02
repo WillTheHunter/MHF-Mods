@@ -10,11 +10,11 @@ For **Monster Hunter Frontier (Forward.5)**. Draws the game's collision shapes i
 | Monster hurtboxes, one colour per part or per hit zone | off | mixed |
 | Hurtbox numbers (when one attack overlaps several, the lower number usually wins) | off | |
 
-Each one can be switched in **CONFIG**, together with colours, opacity and drawing through walls.
+**Shape style** can be **Solid** (translucent) or **Wireframe** (see-through line cages). Each one can be switched in **CONFIG**, together with colours, opacity and drawing through walls.
 
 ## Install
 1. Set up the [Mod Manager](https://github.com/WillTheHunter/MHF-Mod-Manager) with a Forward.5 profile (version key `F5`).
-2. Download `HitboxViewer_Forward5_v1.0.0.zip` and press **Add Mod** in the manager (or drag the `.zip` into its window).
+2. Download `HitboxViewer_Forward5_v1.1.0.zip` and press **Add Mod** in the manager (or drag the `.zip` into its window).
 3. Switch the mod **ON**. Press **CONFIG** to change what is shown; saving applies it while the game runs.
 
 ## Notes
